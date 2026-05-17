@@ -7,7 +7,7 @@ from PIL import Image
 import pandas as pd
 import ollama
 
-LOCAL_MODEL = "llava"  # or "llama3.2-vision"
+LOCAL_MODEL = "qwen2.5vl:7b"  # or "llama3.2-vision"
 
 # Firm system instructions telling the offline model exactly how to map values
 PROMPT_INSTRUCTIONS = """
@@ -17,7 +17,7 @@ Extract the following metadata points and structure them strictly into raw JSON 
 Required Fields to Extract:
 1. "company_name": Official corporate name listed (e.g. 'Raymond Limited').
 2. "publication_date": The date the document was approved, published, or signed by directors/auditors. Look at top headers or signature blocks at the bottom.
-3. "quarter": Explicit period details and financial year if mentioned (e.g., 'Quarter Ended', 'Year Ended', 'Q1 FY 2014-15').
+3. "quarter": Mention the quarter (q1,q2,q3,q4) and financial year.
 4. "quarter_ending_date": The specific calendar final date of that period (e.g., 'June 30, 2014', 'March 31, 2012').
 
 Rules:
@@ -168,18 +168,12 @@ def create_blank_record(filename):
         }
     }
 
-def ask_llm_for_metadata():
-    # ============================================================
-    # CONFIGURATION
-    # ============================================================
-    INPUT_FOLDER = r"./pdf_page_photos_path"
+def ask_llm_for_metadata(folder_path: str = "./pdf_page_photos"):
     TARGET_IMAGE_NAME = "page_1.jpg"
 
-    if not os.path.exists(INPUT_FOLDER):
-        print(f"Directory Path Error: '{INPUT_FOLDER}' does not exist on this machine.")
+    if not os.path.exists(folder_path):
+        print(f"Directory Path Error: '{folder_path}' does not exist on this machine.")
         return None
-    else:
-        # Run extraction
-        record_row = extract_metadata_offline(INPUT_FOLDER, TARGET_IMAGE_NAME)
 
+    record_row = extract_metadata_offline(folder_path, TARGET_IMAGE_NAME)
     return record_row

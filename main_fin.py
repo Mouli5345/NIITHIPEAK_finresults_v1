@@ -55,6 +55,7 @@ folder_path = pathlib.Path("./pdfs_to_be_processed")
 # Check if the directory exists
 if folder_path.exists() and folder_path.is_dir():
     # Iterate through all files ending in .pdf (case-insensitive)
+    print("NitiPeak")
     for pdf_file in folder_path.glob("*.pdf"):
         # Define the directory and filename
 
@@ -71,9 +72,14 @@ if folder_path.exists() and folder_path.is_dir():
         convert_pdf_to_image(pdf_path , pdf_page_photos_path)
 
 
-        metadata=ask_llm_for_metadata()
+        metadata = ask_llm_for_metadata(pdf_page_photos_path)
         print(metadata)
 
+        if metadata is None:
+            print(f"Metadata extraction failed for {pdf_file.name}. Skipping this file.")
+            shutil.copy(pdf_path, "./pdfs_not_processed/")
+            shutil.rmtree(pdf_page_photos_path)
+            continue
 
         TARGET_DATES = metadata['TARGET_DATES']
         print(TARGET_DATES)
@@ -94,7 +100,9 @@ if folder_path.exists() and folder_path.is_dir():
 
             if not page_number:
                 shutil.copy(pdf_path, "./pdfs_not_processed/")
-        
+                shutil.rmtree(pdf_page_photos_path)
+                continue
+
         print(f"Pages to be processed: {page_number}")
 
 
@@ -157,10 +165,10 @@ if folder_path.exists() and folder_path.is_dir():
             else:
                 #llm_json = get_response_from_llm("./md_files/output.md", pdf_file.name)
                 #llm_json = extract_financial_data("./md_files/output.md", pdf_file.name)
-                json = get_values("./md_files/output.md", pdf_file.name, TARGET_DATES)
-                print(json)
+                extracted_json = get_values("./md_files/output.md", pdf_file.name, TARGET_DATES)
+                print(extracted_json)
                 # 3. Merge both dictionaries together
-                merged_master_record = metadata | json
+                merged_master_record = metadata | extracted_json
 
                 # 4. Remove the unwanted keys completely from the final file structure
                 # (Using None as a fallback prevents a crash if the key happens to be missing)
