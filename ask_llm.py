@@ -7,7 +7,7 @@ from PIL import Image
 import pandas as pd
 import ollama
 
-LOCAL_MODEL = "qwen3.5:9b"  # or "llama3.2-vision"
+LOCAL_MODEL = "llama3.2-vision:11b"  # or "llama3.2-vision"
 
 # Firm system instructions telling the offline model exactly how to map values
 PROMPT_INSTRUCTIONS = """
