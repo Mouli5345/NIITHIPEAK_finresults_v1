@@ -177,54 +177,33 @@ if folder_path.exists() and folder_path.is_dir():
 
                 # View your clean final dictionary format
                 import pprint
-                pprint.pprint(merged_master_record)
+                #pprint.pprint(merged_master_record)
 
                 # Assuming 'merged_master_record' contains your combined dictionary from the previous step
 
-                # 1. Extract raw numerical values from the merged dictionary
-                tq_total_income = merged_master_record.get("this_quarter_total_income", 0)
-                tq_other_income = merged_master_record.get("this_quarter_other_income", 0)
-                tq_expenses = merged_master_record.get("this_quarter_expenses", 0)
-                tq_comp_income = merged_master_record.get("this_quarter_comprehensive_income", 0)
+                # Intermediate calculations
+                def safe_pct_change(new_val, old_val):
+                    if old_val == 0:
+                        return None  # or float('inf'), or 0 — whichever fits your use case
+                    return ((new_val - old_val) / old_val) * 100
 
-                ly_total_income = merged_master_record.get("same_quarter_last_year_total_income", 0)
-                ly_other_income = merged_master_record.get("same_quarter_last_year_other_income", 0)
-                ly_comp_income = merged_master_record.get("same_quarter_last_year_comprehensive_income", 0)
+                this_q_revenue = (merged_master_record["this_quarter_total_income"] - merged_master_record["this_quarter_other_income"])
+                last_year_q_revenue = (merged_master_record["same_quarter_last_year_total_income"] - merged_master_record["same_quarter_last_year_other_income"])
 
-                # 2. Compute Adjusted Operations Revenue (Total Income - Other Income)
-                this_quarter_revenue = tq_total_income - tq_other_income
-                same_quarter_last_year_revenue = ly_total_income - ly_other_income
-
-                # 3. Calculate financial metrics safely to handle division-by-zero scenarios
-                if same_quarter_last_year_revenue != 0:
-                    revenue_yoy_growth = ((this_quarter_revenue - same_quarter_last_year_revenue) / same_quarter_last_year_revenue) * 100
-                else:
-                    revenue_yoy_growth = 0.0
-
-                if this_quarter_revenue != 0:
-                    opm_percentage = ((this_quarter_revenue - tq_expenses) / this_quarter_revenue) * 100
-                else:
-                    opm_percentage = 0.0
-
-                if ly_comp_income != 0:
-                    comp_income_yoy_growth = ((tq_comp_income - ly_comp_income) / ly_comp_income) * 100
-                else:
-                    comp_income_yoy_growth = 0.0
-
-                # 4. Construct your requested derived record format
                 derived_master_record = {
-                    "file_name": merged_master_record.get("file_name", ""),
-                    "company_name": merged_master_record.get("company_name", ""),
-                    "publication_date": merged_master_record.get("publication_date", ""),
-                    "quarter": merged_master_record.get("quarter", ""),
-                    "pdf_file_name": merged_master_record.get("pdf_file_name", ""),
-
-                    # Rounded values to 2 decimal places for standard financial reporting cleanliness
-                    "this_quarter_total_income": round(this_quarter_revenue, 2),
-                    "revenue yoy growth%": round(revenue_yoy_growth, 2),
-                    "opm%": round(opm_percentage, 2),
-                    "this_quarter_comprehensive_income": round(comp_income_yoy_growth, 2)
+                    "file_name":          merged_master_record["file_name"],
+                    "company_name":       merged_master_record["company_name"],
+                    "publication_date":   merged_master_record["publication_date"],
+                    "quarter":            merged_master_record["quarter"],
+                    "pdf_file_name":      merged_master_record["pdf_file_name"],
+                    "this_quarter_revenue": this_q_revenue,
+                    "revenue_yoy_growth%": safe_pct_change(this_q_revenue, last_year_q_revenue),
+                    "opm%": safe_pct_change(merged_master_record["this_quarter_expenses"],this_q_revenue),
+                    "pat_yoy_growth%": safe_pct_change(merged_master_record["this_quarter_comprehensive_income"],merged_master_record["same_quarter_last_year_comprehensive_income"]),
                 }
+
+
+                
 
                 # View your derived structure
                 import pprint

@@ -5,12 +5,15 @@ import os
 from pathlib import Path
 
 def extract_text_from_image(image_path):
+    #print("came to pagefinder machaaaaaaaaaaaaaaa!!!!!!")
     try:
         # Open the image using Pillow
         img = Image.open(image_path)
 
         # Use pytesseract to convert the image to string
         text = pytesseract.image_to_string(img)
+
+        #print("================================",text)
 
         return text
     except Exception as e:

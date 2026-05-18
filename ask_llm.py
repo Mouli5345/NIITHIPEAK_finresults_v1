@@ -7,7 +7,7 @@ from PIL import Image
 import pandas as pd
 import ollama
 
-LOCAL_MODEL = "qwen2.5vl:7b"  # or "llama3.2-vision"
+LOCAL_MODEL = "qwen3.5:9b"  # or "llama3.2-vision"
 
 # Firm system instructions telling the offline model exactly how to map values
 PROMPT_INSTRUCTIONS = """
@@ -17,7 +17,7 @@ Extract the following metadata points and structure them strictly into raw JSON 
 Required Fields to Extract:
 1. "company_name": Official corporate name listed (e.g. 'Raymond Limited').
 2. "publication_date": The date the document was approved, published, or signed by directors/auditors. Look at top headers or signature blocks at the bottom.
-3. "quarter": Mention the quarter (q1,q2,q3,q4) and financial year.
+3. "quarter": Mention the quarter and financial year(e.g., Q3 FY25).
 4. "quarter_ending_date": The specific calendar final date of that period (e.g., 'June 30, 2014', 'March 31, 2012').
 
 Rules:
@@ -42,6 +42,11 @@ def calculate_reporting_quarters(date_str: str) -> dict:
     and dynamically builds the TARGET_DATES format with integer values.
     """
     # Default fallback nested structure if date is unparseable
+    #print("\n")
+    #print(date_str)
+    #print("\n")
+    
+    
     default_dates = {
         "this_quarter": (0, 0, 0),
         "previous_quarter": (0, 0, 0),
@@ -58,6 +63,7 @@ def calculate_reporting_quarters(date_str: str) -> dict:
     
     parse_formats = [
         "%B %d, %Y",  # December 31, 2024
+        "%d %B, %Y",  # 30 June, 2025 
         "%d %B %Y",   # 31 December 2024
         "%B %d %Y",   # December 31 2024
         "%Y-%m-%d",   # 2024-12-31
@@ -98,7 +104,14 @@ def calculate_reporting_quarters(date_str: str) -> dict:
         prev_q = (day, int(month - 3) if month > 3 else 12, year if month > 3 else int(year - 1))
 
     same_q_last_year = (day, month, int(year - 1))
-    
+#    print("\n")
+#    print(f'this_quarter: {this_q}, previous_quarter: {prev_q},same_q_last_year: {same_q_last_year}')
+#    print("\n")
+#    print(type(this_q[0]))
+#    print(type(prev_q[0]))
+#    print(type(same_q_last_year[0]))
+#    print("\n")
+
     return {
         "this_quarter": this_q,
         "previous_quarter": prev_q,
